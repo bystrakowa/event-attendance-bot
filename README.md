@@ -92,3 +92,103 @@ Actual attendees:
 - Posts formatted report to correct Fibery calendar entry
 - Handles missing data gracefully (no events in some locations)
 - User can manually add actual attendance count later
+
+## Installation & Testing
+
+### Prerequisites
+
+1. **Google Service Account**: Create a service account with Calendar and Sheets API access
+   - Go to Google Cloud Console
+   - Create a new project or use existing
+   - Enable Google Calendar API and Google Sheets API
+   - Create a service account and download the JSON key
+   - Share the calendar and sheet with the service account email
+
+2. **Fibery API Token**: Already provided in default setup
+
+### Install the Bot
+
+```bash
+# Install package
+pip install -e /workspace
+
+# Install to marketplace
+python -m event_tracker.event_tracker_install --ws=$FLEXUS_WORKSPACE
+```
+
+### Run Tests
+
+```bash
+# Unit tests
+pytest tests/test_event_tracker.py -v
+
+# All tests should pass
+```
+
+### Run the Bot
+
+```bash
+# Start the bot
+python -m event_tracker.event_tracker_bot
+
+# Check logs
+tail -f /tmp/bot.log
+```
+
+### Testing with Real APIs
+
+The bot needs real API credentials to function. Required environment variables:
+
+- `GOOGLE_SERVICE_ACCOUNT_JSON` - Full JSON credentials for Google APIs
+- `FIBERY_API_TOKEN` - Already set to default value
+
+To test data collection:
+1. Add credentials in the bot's setup dialog in Flexus UI
+2. Ask the bot: "Check today's events and collect attendance data"
+3. Verify it reads Google Calendar, Sheets, and scrapes Meetup groups
+4. Check that the report posts correctly to Fibery
+
+## Known Limitations & TODOs
+
+### Completed ✓
+- [x] Bot structure and core logic
+- [x] Google Calendar/Sheets integration code
+- [x] Meetup.com scraping implementation
+- [x] Fibery API integration
+- [x] Date parsing for multiple formats
+- [x] Unit tests for date parsing
+- [x] All imports and basic compilation tests passing
+
+### Pending
+- [ ] **Bot Images**: Need to create marketplace images
+  - event_tracker-1024x1536.webp (large picture)
+  - event_tracker-256x256.webp (avatar)
+  - See `event_tracker/IMAGES_NEEDED.md`
+
+- [ ] **Real API Testing**: Test with actual credentials
+  - Google Calendar API (check events for specific date)
+  - Google Sheets API (read website registrations)
+  - Meetup.com scraping (verify extraction works with current HTML)
+  - Fibery API (create/update calendar entries)
+
+- [ ] **Integration Testing**
+  - Full end-to-end flow from calendar check to Fibery post
+  - Verify scheduled execution at 19:00 CET
+  - Test error handling with missing/invalid data
+
+- [ ] **Meetup Scraping Robustness**
+  - Meetup.com may change their HTML structure
+  - May need to handle authentication/rate limiting
+  - Consider fallback strategies if scraping fails
+
+### Notes for Production
+
+1. **Schedule Adjustment**: Current schedule is daily checks. May want to adjust timing based on event patterns.
+
+2. **Meetup API**: Currently scraping HTML. If available, using Meetup's official API would be more reliable (requires API key).
+
+3. **Error Notifications**: Consider adding kanban tasks or notifications when data collection fails.
+
+4. **Report Format**: The output format is fixed. May want to make it customizable via setup.
+
+5. **Historical Data**: Bot doesn't store historical reports. Consider adding MongoDB storage for trend analysis.
